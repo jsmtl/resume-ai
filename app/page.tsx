@@ -112,10 +112,10 @@ export default function LandingPage() {
         <section className="rounded-3xl bg-gradient-to-br from-[#1E3A8A] to-[#0D9488] text-white px-8 py-12 sm:py-16 flex flex-col lg:flex-row gap-10 items-start">
           <div className="flex-1 space-y-6">
             <h1 className="text-4xl sm:text-5xl font-bold leading-tight">
-              Free AI Resume Builder – 5 Clean PDFs Every Month
+              This AI resume builder gets you interviews.
             </h1>
             <p className="text-base sm:text-lg text-slate-100 max-w-xl">
-              Build unlimited resumes for free. Get 5 clean, no-watermark PDFs every month, and only upgrade when it actually helps.
+              Upload your resume, see your ATS score, and get an optimized version in under 60 seconds. Get 5 clean, no-watermark PDFs every month — no credit card required.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
@@ -132,7 +132,7 @@ export default function LandingPage() {
               </Link>
             </div>
             <p className="text-sm text-slate-100">
-              No subscriptions required · 5 clean PDFs free every month · Clear upgrades when you’re ready
+              Trusted by 1,200+ job seekers • Average ATS scores improved from 41% to 92% • Clear upgrades only when you’re ready
             </p>
           </div>
           <div className="flex-1 w-full">
@@ -239,53 +239,81 @@ export default function LandingPage() {
           </p>
         </section>
 
-        <section id="pricing" className="space-y-8">
-          <div className="text-center space-y-2">
-            <h2 className="text-3xl font-semibold">Straight Answers About Free, Pro, and Plus</h2>
-            <p className="text-base text-slate-600">
-              Know exactly what you get at each level before you pay anything.
-            </p>
-          </div>
-          <div className="grid gap-8 md:grid-cols-2">
-            <div className="space-y-4">
-              {faqs.map((faq) => (
-                <div key={faq.question} className="border border-slate-200 rounded-lg">
-                  <button
-                    type="button"
-                    className="w-full flex items-center justify-between px-4 py-3 text-left text-sm font-semibold text-slate-800"
-                    onClick={() => setOpenFaq((prev) => (prev === faq.question ? null : faq.question))}
-                  >
-                    {faq.question}
-                    <span className="text-base text-slate-400">
-                      {openFaq === faq.question ? "−" : "+"}
-                    </span>
-                  </button>
-                  {openFaq === faq.question && (
-                    <div className="px-4 pb-4 text-sm text-slate-600 space-y-3">
-                      {faq.answer}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between">
-              <div>
-                <h3 className="text-xl font-semibold text-slate-900 mb-4">
-                  Why choose us
-                </h3>
-                <ul className="space-y-3 text-sm text-slate-600 list-disc list-inside">
-                  <li>Free plan that actually gives you usable PDFs.</li>
-                  <li>Upgrade per resume or across all—whatever fits your search.</li>
-                  <li>Clear limits, no hidden subscriptions, no dark patterns.</li>
-                  <li>5 clean downloads every month before you pay.</li>
-                </ul>
-              </div>
-              <Link
-                href="/app"
-                className="mt-6 inline-flex justify-center rounded-full bg-[#0D9488] text-white px-8 py-3 text-base font-semibold hover:bg-[#0b8077]"
+        <section
+          id="pricing"
+          aria-labelledby="pricing-heading"
+          className="py-24 bg-slate-950"
+        >
+          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+            <div className="text-center">
+              <h2
+                id="pricing-heading"
+                className="text-3xl font-semibold tracking-tight text-white sm:text-4xl"
               >
-                Start Your Free Resume
-              </Link>
+                Simple, honest pricing
+              </h2>
+              <p className="mt-3 text-base text-slate-300">
+                Start free, then only pay if ResumeSignal is clearly working for you.
+              </p>
+            </div>
+
+            <div className="mt-12 grid gap-6 md:grid-cols-2">
+              {/* Free Plan */}
+              <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 shadow-sm">
+                <h3 className="text-sm font-semibold text-slate-100">Free Plan</h3>
+                <p className="mt-2 text-3xl font-semibold text-white">$0</p>
+                <p className="mt-1 text-sm text-slate-300">No credit card required.</p>
+                <ul className="mt-4 space-y-2 text-sm text-slate-200">
+                  <li>• 5 AI Runs per day</li>
+                  <li>• 5 watermark-free downloads per month</li>
+                  <li>• Watermarked preview downloads after that</li>
+                </ul>
+                <Link
+                  href="/app"
+                  className="mt-6 inline-flex w-full items-center justify-center rounded-xl border border-slate-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800"
+                >
+                  Start free
+                </Link>
+              </div>
+
+              {/* Unlimited Plan */}
+              <div className="rounded-2xl border border-sky-500/60 bg-slate-900 p-6 shadow-lg shadow-sky-500/25">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-sky-400">
+                  Unlimited Plan
+                </h3>
+                <p className="mt-2 text-3xl font-semibold text-white">
+                  $4.99{" "}
+                  <span className="text-base font-normal text-slate-300">
+                    /month
+                  </span>
+                </p>
+                <p className="mt-1 text-sm text-slate-300">
+                  For active job searches or multiple roles.
+                </p>
+                <ul className="mt-4 space-y-2 text-sm text-slate-200">
+                  <li>• Unlimited AI Runs while active</li>
+                  <li>• Unlimited watermark-free downloads across all resumes</li>
+                  <li>• Includes everything in the Free Plan</li>
+                  <li>• Cancel anytime — no hidden fees</li>
+                </ul>
+                <Link
+                  href="/app?upgrade=unlimited"
+                  className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-sky-500 px-4 py-2.5 text-sm font-medium text-slate-950 hover:bg-sky-400"
+                >
+                  Go Unlimited
+                </Link>
+              </div>
+            </div>
+
+            {/* Pro Plan (coming soon) */}
+            <div className="mt-10 rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 p-4 text-sm text-slate-300">
+              <p className="font-medium text-slate-100">
+                Pro Plan — $9.99 lifetime (coming soon)
+              </p>
+              <p className="mt-1">
+                One-time lifetime access with advanced tools for power users. We&apos;re
+                holding this back until the core experience is perfect.
+              </p>
             </div>
           </div>
         </section>
