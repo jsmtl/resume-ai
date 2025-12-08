@@ -1,115 +1,341 @@
 "use client";
 
-import React, { useState } from "react";
+import Link from "next/link";
+import { useState } from "react";
 
-export default function Home() {
-  const [resumeText, setResumeText] = useState("");
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
+const features = [
+  {
+    title: "Quiz-Based AI Rewrites",
+    bullets: [
+      "Basic AI suggestions on every resume for free.",
+      "Lifetime Pro unlocks deeper tailoring and ATS insights for that resume.",
+    ],
+  },
+  {
+    title: "ATS Previews & Scores",
+    bullets: [
+      "See how your resume reads to an ATS before you apply.",
+      "Pro adds full keyword scorecards and premium layouts.",
+    ],
+  },
+  {
+    title: "Customizable Templates",
+    bullets: [
+      "Start with clean, ATS-friendly templates on the free plan.",
+      "Unlock premium designs with Lifetime Pro or the $4.99/month plan.",
+    ],
+  },
+  {
+    title: "Fair Pricing, No Traps",
+    bullets: [
+      "Free Forever: unlimited builds + 5 clean PDFs/month, no watermark.",
+      "Upgrade per resume or across all—no hidden subscriptions.",
+    ],
+  },
+];
 
-  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+const templates = new Array(6).fill(0).map((_, idx) => ({
+  label: `Template ${idx + 1} – Built Free, Upgraded to Lifetime Pro`,
+  badge: "Basic ATS Score: 85%",
+}));
 
-    setUploadError(null);
-    setIsUploading(true);
+const testimonials = [
+  {
+    name: "Maya R.",
+    role: "Product Manager",
+    text:
+      "5 clean PDFs every month with no watermark. I upgraded one resume to Lifetime Pro for the full ATS view.",
+  },
+  {
+    name: "Luis D.",
+    role: "Software Engineer",
+    text:
+      "The $4.99/month plan gave me unlimited everything while I was applying, and canceling was simple.",
+  },
+  {
+    name: "Sara B.",
+    role: "Marketing Lead",
+    text:
+      "I stopped fighting export limits and focused on the AI and ATS scorecards. Interviews followed.",
+  },
+];
 
-    try {
-      // Fast path for plain text
-      if (file.type === "text/plain") {
-        const txt = await file.text();
-        setResumeText(txt);
-        setUploadError(null);
-        return;
-      }
+const faqs = [
+  {
+    question: "What’s included in Free Forever?",
+    answer:
+      "Unlimited resume builds and edits, 5 clean PDF/Word downloads per month with no watermark, unlimited watermarked downloads after that, and basic AI rewrites, ATS previews, and starter templates.",
+  },
+  {
+    question: "What do I get with Lifetime Pro?",
+    answer:
+      "Pay $9.99 once per resume to unlock unlimited clean downloads, unlimited tailoring, full ATS and keyword scorecards, premium templates, and priority processing for that resume.",
+  },
+  {
+    question: "How does the $4.99/month plan work?",
+    answer:
+      "ResumeSignal Plus turns Pro on across all resumes while it’s active. You get unlimited clean downloads and full ATS/keyword insights everywhere. When you cancel, you revert to Free Forever limits, but any resume you upgraded to Lifetime Pro stays Pro forever.",
+  },
+  {
+    question: "Are there any other upgrades?",
+    answer:
+      "Need more than 5 clean downloads on a resume? A $5 booster unlocks extra clean exports, and a $5 add-on generates a tailored cover letter. Both are optional and clearly shown before you pay.",
+  },
+];
 
-      const formData = new FormData();
-      formData.append("file", file);
+function HeroPreview() {
+  return (
+    <div className="rounded-2xl bg-white/90 backdrop-blur border border-white/40 shadow-xl p-6 max-w-md w-full mx-auto space-y-6">
+      <div>
+        <div className="h-5 w-2/3 bg-slate-200 rounded-full" />
+        <div className="mt-2 h-3 w-1/3 bg-slate-200 rounded-full" />
+      </div>
+      <div className="rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 space-y-2">
+        {new Array(3).fill(0).map((_, idx) => (
+          <div key={idx} className="h-3 w-full bg-slate-200 rounded-full" />
+        ))}
+      </div>
+      <div className="flex items-center justify-between rounded-xl border border-slate-100 px-4 py-3">
+        <p className="text-sm font-semibold text-slate-700">ATS Score</p>
+        <span className="text-lg font-bold text-[#0D9488]">92</span>
+      </div>
+    </div>
+  );
+}
 
-      const res = await fetch("/api/parse-resume", {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        setResumeText("");
-        setUploadError(
-          typeof data?.error === "string"
-            ? data.error
-            : "We couldn’t read that file. Try another PDF, DOCX, or TXT."
-        );
-        return;
-      }
-
-      const text = (data?.text ?? "") as string;
-
-      if (!text.trim()) {
-        setResumeText("");
-        setUploadError(
-          "We couldn’t extract any readable text from that file. Please try another version."
-        );
-        return;
-      }
-
-      setResumeText(text);
-      setUploadError(null);
-    } catch (err) {
-      console.error("Upload error:", err);
-      setUploadError(
-        "Something went wrong while uploading. Please try again in a moment."
-      );
-    } finally {
-      setIsUploading(false);
-    }
-  }
+export default function LandingPage() {
+  const [openFaq, setOpenFaq] = useState<string | null>(faqs[0].question);
 
   return (
-    <main className="min-h-screen bg-slate-50 flex justify-center py-10">
-      <div className="w-full max-w-2xl bg-white rounded-xl shadow-sm p-6 space-y-6">
-        <h1 className="text-2xl font-semibold text-slate-900">
-          Resume text extractor (clean build)
-        </h1>
+    <div className="relative min-h-screen bg-white text-slate-900">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-24">
+        <section className="rounded-3xl bg-gradient-to-br from-[#1E3A8A] to-[#0D9488] text-white px-8 py-12 sm:py-16 flex flex-col lg:flex-row gap-10 items-start">
+          <div className="flex-1 space-y-6">
+            <h1 className="text-4xl sm:text-5xl font-bold leading-tight">
+              Free AI Resume Builder – 5 Clean PDFs Every Month
+            </h1>
+            <p className="text-base sm:text-lg text-slate-100 max-w-xl">
+              Build unlimited resumes for free. Get 5 clean, no-watermark PDFs every month, and only upgrade when it actually helps.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4">
+              <Link
+                href="/app"
+                className="inline-flex justify-center rounded-full bg-[#0D9488] text-white px-8 py-3 text-base font-semibold shadow hover:bg-[#0b8077]"
+              >
+                Start Free – No Card Needed
+              </Link>
+              <Link
+                href="#pricing"
+                className="inline-flex justify-center rounded-full border border-white/70 text-white px-8 py-3 text-base font-semibold hover:bg-white/10"
+              >
+                How Pricing Works
+              </Link>
+            </div>
+            <p className="text-sm text-slate-100">
+              No subscriptions required · 5 clean PDFs free every month · Clear upgrades when you’re ready
+            </p>
+          </div>
+          <div className="flex-1 w-full">
+            <HeroPreview />
+          </div>
+        </section>
 
-        <div className="space-y-2">
-          <label className="block text-sm font-medium text-slate-700">
-            Paste your resume text
-          </label>
-          <textarea
-            className="w-full min-h-[220px] rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900"
-            placeholder="Paste your current resume here..."
-            value={resumeText}
-            onChange={(e) => setResumeText(e.target.value)}
-          />
+        <section id="templates" className="space-y-6">
+          <div className="space-y-1">
+            <h2 className="text-3xl font-semibold">Real Resumes Built with Our Tools</h2>
+            <p className="text-base text-slate-600">
+              Clean layouts to start free, with premium options only when needed.
+            </p>
+          </div>
+          <div className="overflow-x-auto pb-4">
+            <div className="flex gap-4 min-w-full">
+              {templates.map((template) => (
+                <div
+                  key={template.label}
+                  className="min-w-[220px] rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:border-teal-500"
+                >
+                  <div className="h-40 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200 mb-4" />
+                  <p className="text-sm font-semibold text-slate-800">{template.label}</p>
+                  <span className="text-xs font-medium text-[#0D9488]">{template.badge}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <p className="text-sm text-slate-600">
+              Start with basic templates free, or unlock premium designs in Pro.
+            </p>
+            <Link
+              href="/app"
+              className="inline-flex justify-center rounded-full border border-slate-300 px-6 py-2 text-sm font-semibold text-slate-700 hover:border-[#0D9488]"
+            >
+              Start from a template
+            </Link>
+          </div>
+        </section>
+
+        <section className="space-y-8 text-center">
+          <div className="space-y-2">
+            <h2 className="text-3xl font-bold">Built to Start Free and Grow With You</h2>
+            <p className="text-base text-slate-600 max-w-3xl mx-auto">
+              Simple features that work on the free plan, with clear upgrades when you need more.
+            </p>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2">
+            {features.map((feature) => (
+              <div
+                key={feature.title}
+                className="rounded-2xl border border-slate-100 bg-white p-6 text-left shadow-sm"
+              >
+                <div className="text-sm font-semibold text-teal-600">{feature.title}</div>
+                <ul className="mt-4 text-sm text-slate-600 space-y-2 list-disc list-inside">
+                  {feature.bullets.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <Link
+            href="/app"
+            className="inline-flex justify-center rounded-full bg-[#1E3A8A] text-white px-10 py-3 text-base font-semibold shadow hover:bg-[#182f6c]"
+          >
+            Build Your First Resume Free
+          </Link>
+        </section>
+
+        <section className="space-y-6">
+          <div className="text-center space-y-2">
+            <h2 className="text-3xl font-semibold">Join Users Who Built Free and Upgraded Fairly</h2>
+            <p className="text-base text-slate-600">
+              Most start on Free Forever, then unlock Lifetime Pro or Plus only when it helps.
+            </p>
+          </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            {testimonials.map((testimonial) => (
+              <div
+                key={testimonial.name}
+                className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm"
+              >
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="h-10 w-10 rounded-full bg-[#1E3A8A] text-white flex items-center justify-center text-sm font-semibold">
+                    {testimonial.name
+                      .split(" ")
+                      .map((n) => n[0])
+                      .join("")}
+                  </div>
+                  <div>
+                    <p className="font-semibold text-slate-800">{testimonial.name}</p>
+                    <p className="text-xs text-slate-500">{testimonial.role}</p>
+                  </div>
+                </div>
+                <p className="text-sm text-slate-600 italic">“{testimonial.text}”</p>
+                <div className="mt-4 text-amber-400">★★★★★</div>
+              </div>
+            ))}
+          </div>
+          <p className="text-center text-xs text-slate-500">
+            No hidden fees · Clear upgrades · Designed for job seekers, not just pretty PDFs.
+          </p>
+        </section>
+
+        <section id="pricing" className="space-y-8">
+          <div className="text-center space-y-2">
+            <h2 className="text-3xl font-semibold">Straight Answers About Free, Pro, and Plus</h2>
+            <p className="text-base text-slate-600">
+              Know exactly what you get at each level before you pay anything.
+            </p>
+          </div>
+          <div className="grid gap-8 md:grid-cols-2">
+            <div className="space-y-4">
+              {faqs.map((faq) => (
+                <div key={faq.question} className="border border-slate-200 rounded-lg">
+                  <button
+                    type="button"
+                    className="w-full flex items-center justify-between px-4 py-3 text-left text-sm font-semibold text-slate-800"
+                    onClick={() => setOpenFaq((prev) => (prev === faq.question ? null : faq.question))}
+                  >
+                    {faq.question}
+                    <span className="text-base text-slate-400">
+                      {openFaq === faq.question ? "−" : "+"}
+                    </span>
+                  </button>
+                  {openFaq === faq.question && (
+                    <div className="px-4 pb-4 text-sm text-slate-600 space-y-3">
+                      {faq.answer}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between">
+              <div>
+                <h3 className="text-xl font-semibold text-slate-900 mb-4">
+                  Why choose us
+                </h3>
+                <ul className="space-y-3 text-sm text-slate-600 list-disc list-inside">
+                  <li>Free plan that actually gives you usable PDFs.</li>
+                  <li>Upgrade per resume or across all—whatever fits your search.</li>
+                  <li>Clear limits, no hidden subscriptions, no dark patterns.</li>
+                  <li>5 clean downloads every month before you pay.</li>
+                </ul>
+              </div>
+              <Link
+                href="/app"
+                className="mt-6 inline-flex justify-center rounded-full bg-[#0D9488] text-white px-8 py-3 text-base font-semibold hover:bg-[#0b8077]"
+              >
+                Start Your Free Resume
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="text-center space-y-6 bg-slate-50 rounded-3xl p-10 border border-slate-200">
+          <h2 className="text-3xl font-semibold">Stop Getting Auto-Rejected. Beat the ATS.</h2>
+          <Link
+            href="/app"
+            className="inline-flex justify-center rounded-full bg-[#1E3A8A] text-white px-10 py-3 text-base font-semibold hover:bg-[#182f6c]"
+          >
+            Try It Free
+          </Link>
+        </section>
+      </main>
+
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between text-sm text-slate-600 gap-4">
+          <div className="flex items-center gap-6">
+            <span className="text-base font-semibold text-slate-900">ResumeSignal</span>
+            <div className="flex items-center gap-4 text-sm">
+              <Link href="#templates" className="hover:text-[#0D9488]">
+                Templates
+              </Link>
+              <Link href="/app" className="hover:text-[#0D9488]">
+                App
+              </Link>
+              <Link href="#pricing" className="hover:text-[#0D9488]">
+                Pricing
+              </Link>
+            </div>
+          </div>
+          <div className="text-xs text-slate-500">
+            © {new Date().getFullYear()} ResumeSignal — Made for job seekers, not just pretty PDFs.
+          </div>
         </div>
+      </footer>
 
-        <div className="space-y-2">
-          <label className="block text-sm font-medium text-slate-700">
-            Or upload a file (.txt, .pdf, .docx)
-          </label>
-          <input
-            type="file"
-            accept=".txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            onChange={handleFileChange}
-            disabled={isUploading}
-          />
-          {isUploading && (
-            <p className="text-xs text-slate-500">
-              Uploading and reading your file…
-            </p>
-          )}
-          {uploadError && (
-            <p className="text-xs text-red-600">{uploadError}</p>
-          )}
-          {!uploadError && !isUploading && (
-            <p className="text-xs text-slate-500">
-              Tip: PDFs and DOCX with selectable text will work best. Scanned
-              image-resumes may not be readable.
-            </p>
-          )}
+      <div className="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+          <p className="text-slate-700 text-center sm:text-left">
+            Ready to build? Start free with 5 clean, no-watermark PDFs every month.
+          </p>
+          <Link
+            href="/app"
+            className="inline-flex justify-center rounded-full bg-[#0D9488] text-white px-6 py-2 text-sm font-semibold hover:bg-[#0b8077]"
+          >
+            Create My Resume Free
+          </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
